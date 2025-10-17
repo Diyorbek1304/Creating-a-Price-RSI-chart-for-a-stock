@@ -1,0 +1,31 @@
+import yfinance as yf  # fetches market data from Yahoo Finance
+import pandas_ta as ta # technical indicators (RSI, SMA, etc.)
+import matplotlib.pyplot as plt # plotting 
+
+df = yf.ticker("AAPL".history(period="1y", auto_adjust=True)
+#ticker("AAPL"): object that represent APPLE
+#history downloads a flat OHLCV table (Date Index, columns: Open/High/Low/Close/Volume)
+#period="1y": last 1 year (alternatives: "5d", "1mo", "5y", etc.)
+#auto_adjust=True: adjust for splits/dividends so your time is consistent. 
+#why not yf.download? It can return MultiIndex columns (('AAPL','Close') which confused pandas_ta.Ticker().history avoids that
+
+df["RSI_14] = ta.rsi(df["Close"], length=14.astype(float)
+#RSI is a momentum oscilattor in[0,100].
+#length=14: Wilder's default lookback
+#We cast to float to avoid plotting complaints ("no numeric data")
+
+fig,(ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(10,6))
+#Creates two stacked plots sharing the same DAte x-axis 
+ax1.plot(df.index, df["Close"], label="AAPL Close")
+ax1.set_title("AAPL Price and RSI(14)")
+ax1.set_ylabel("Price ($)")
+ax1.legend()
+#plots price. Label/label help you read the chart later
+
+ax2.plot(df.index, df["RSI_14], label="RSI(14)")
+ax2.axhline(70, linestyle= "--", label="Overbought (70)")
+ax2.axhline(30, linestyle="--", label="Oversold (30)")
+ax2.set.ylabel("RSI")
+ax2.legend()
+plt.tight_layout(); plt.show()
+#plots RSI and the 70/30 guide line (common thresholds traders watch). 
